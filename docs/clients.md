@@ -7,7 +7,7 @@ WoWok can be used through a bundled desktop application, through an existing AI 
 A standalone WoWok workspace with everything bundled:
 
 - built-in MCP server and skills;
-- end-to-end encrypted Messenger;
+- end-to-end encrypted Messenger with post-quantum session keys;
 - local key management;
 - visual project and store management;
 - account and industry personas.

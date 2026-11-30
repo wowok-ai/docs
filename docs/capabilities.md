@@ -50,7 +50,7 @@ WoWok exposes a set of composable on-chain objects. This page explains what each
 
 | Capability | Purpose | Typical use |
 |------------|---------|-------------|
-| **Messenger** | End-to-end encrypted communication | Negotiate terms, exchange files, collect evidence |
+| **Messenger** | End-to-end encrypted, post-quantum communication | Negotiate terms, exchange files, collect evidence |
 | **Repository** | On-chain structured data | Store records, rosters, and evidence rows |
 | **Proof** | Immutable proof objects | Anchor a hash, signature, or Merkle root on-chain |
 | **Arbitration** | Neutral dispute resolution venue | File disputes, review evidence, vote under published rules |

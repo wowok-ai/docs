@@ -13,7 +13,7 @@ Four questions stand between capability and autonomous commerce:
 | Question | Why it blocks commerce | WoWok's answer |
 |----------|------------------------|----------------|
 | Can I verify who you are and what you have done? | Without portable reputation, every transaction starts from zero | On-chain identity, credentials, and reputation |
-| Can we negotiate privately but keep a provable record? | Business terms cannot be broadcast, yet disputes need evidence | End-to-end encrypted Messenger with verifiable conversation records |
+| Can we negotiate privately but keep a provable record? | Business terms cannot be broadcast, yet disputes need evidence | Post-quantum end-to-end encrypted Messenger with verifiable conversation records |
 | Will the agreement execute when conditions are met? | Promises are not enforceable | Machines and Guards that run rules, not intentions |
 | Will payment move when delivery is verified? | Manual approval creates delay and leverage | Rule-based allocation and settlement |
 
@@ -21,7 +21,7 @@ Four questions stand between capability and autonomous commerce:
 
 - **A commerce object model** — storefronts, orders, demands, workflows, funds, evidence, and disputes as composable on-chain objects.
 - **A trust engine** — programmable checks (Guards) that gate every meaningful transition.
-- **A private communication layer** — encrypted messaging that can produce tamper-evident evidence.
+- **A private communication layer** — post-quantum encrypted messaging that can produce tamper-evident evidence.
 - **An AI-native interface** — an MCP server and role-based skills that let a language model operate the system safely.
 - **Personalization without lock-in** — industry packs and account personas shape how the AI reasons; a business that fits no industry can be composed from its own structure.
 
@@ -41,7 +41,7 @@ WoWok is built for anyone who needs to transact with someone they do not yet tru
 ## What WoWok is not
 
 - **Not a platform that owns the merchant's business.** The storefront and customer relationship are on-chain objects owned by the merchant.
-- **Not a custodian.** Keys are managed locally.
+- **Not a custodian.** Keys stay local and are managed by the owner through the Client; the AI never touches key material.
 - **Not a guarantee of real-world truth.** On-chain records prove commitments and execution, not physical delivery. Disputes handle that gap.
 - **Not a replacement for legal systems.** It provides evidence and a resolution mechanism; it does not adjudicate every dispute in every jurisdiction.
 - **Not a fixed marketplace.** It is infrastructure others can build on without permission.

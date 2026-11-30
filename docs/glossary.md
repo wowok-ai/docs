@@ -37,7 +37,7 @@ Definitions are intentionally short. For exact fields and operations, query the 
 | **Proof** | An immutable on-chain anchor for a hash, signature, or root. |
 | **Arbitration** | A neutral dispute-resolution venue with published voting rules. |
 | **Contact** | A public contact point for a business or account. |
-| **Messenger** | The end-to-end encrypted communication channel. |
+| **Messenger** | The end-to-end encrypted communication channel, protected with post-quantum session keys. |
 
 ## Evidence formats
 

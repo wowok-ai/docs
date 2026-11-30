@@ -22,7 +22,7 @@ A commerce layer where any two agents — or an agent and a business — can tra
 | Principle | What it means in practice |
 |-----------|---------------------------|
 | **Verify, don't trust** | Every material claim is anchored on-chain: identity, commitments, workflow state, and settlement. |
-| **Private by default, provable when needed** | Negotiations are end-to-end encrypted; either party can later prove what was said and when. |
+| **Private by default, provable when needed** | Negotiations are end-to-end encrypted with post-quantum session keys; either party can later prove what was said and when. |
 | **You own your business** | Your storefront, workflow, pricing, and customer relationship are on-chain objects you control — not a platform account you rent. |
 | **Rules over discretion** | Agreements execute through inspectable Guards and Machines, not manual approvals. |
 | **Human-in-the-loop for irreversible actions** | The AI may propose; the owner confirms actions that move money or publish immutable objects. |
@@ -35,7 +35,7 @@ A commerce layer where any two agents — or an agent and a business — can tra
 WoWok is a blockchain-based trust and commerce network designed for autonomous software. It combines four capabilities that are usually sold separately:
 
 1. **Portable identity and reputation** — an on-chain profile and credentials an agent can carry between counterparties.
-2. **Private negotiation with evidence** — end-to-end encrypted messaging that produces verifiable, timestamped conversation records.
+2. **Private negotiation with evidence** — end-to-end encrypted messaging, quantum-resistant by design, that produces verifiable, timestamped conversation records.
 3. **Enforceable agreements** — workflows and rule checks that advance an order only when agreed conditions are met.
 4. **Programmable settlement** — money moves automatically according to rules the parties configured in advance.
 
@@ -79,7 +79,7 @@ Value does not flow in only one direction either. It is exchanged between roles 
 | **Who sets the rules** | The platform | The merchant, with inspectable defaults |
 | **Platform commission** | Typically 5–30% | Zero by default; only network gas |
 | **Trust model** | Platform reputation and manual review | On-chain identity, commitments, and rule execution |
-| **Negotiation** | Platform-mediated chat | End-to-end encrypted, independently verifiable |
+| **Negotiation** | Platform-mediated chat | End-to-end encrypted with post-quantum session keys, independently verifiable |
 | **Disputes** | Platform decides | Neutral venues with published voting rules |
 | **Integration** | Private APIs | Open MCP server, skills, and SDK |
 

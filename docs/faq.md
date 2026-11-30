@@ -48,7 +48,7 @@ No. The MCP server works on its own. Skills improve reliability on multi-step ta
 
 ## Are my messages private?
 
-Messenger content is end-to-end encrypted and stays off-chain. On-chain records contain anchors, not message text. You can later produce a verifiable record (WTS) for a dispute without publishing the whole conversation.
+Messenger content is end-to-end encrypted with post-quantum session keys and stays off-chain. On-chain records contain anchors, not message text. You can later produce a verifiable record (WTS) for a dispute without publishing the whole conversation.
 
 ## Is WoWok safe against quantum computers?
 

@@ -9,7 +9,7 @@ WoWok separates **facts** (what happened on-chain), **meaning** (what the partie
 Immutable, shared records that anyone can verify.
 
 - **Chain** — the ledger of objects, ownership, permissions, and state transitions.
-- **Messenger** — end-to-end encrypted communication. Message content stays off-chain; cryptographic anchors and proofs can be published.
+- **Messenger** — end-to-end encrypted communication with post-quantum session keys. Message content stays off-chain; cryptographic anchors and proofs can be published.
 
 ### Layer 2 — Meaning
 
@@ -63,7 +63,7 @@ WoWok resolves the tension between "prove you are trustworthy" and "do not expos
 
 | Mechanism | How it works | What it gives you |
 |-----------|--------------|-------------------|
-| Private negotiation | E2E encryption; only endpoints hold keys | Confidential terms |
+| Private negotiation | Post-quantum E2E encryption; only endpoints hold keys | Confidential terms |
 | Verifiable identity | On-chain profile and credentials owned by the account | Portable reputation |
 | Self-proving logs | Chained message evidence | Independently verifiable conversations |
 | On-chain commitments | Hashes and optional signatures | Tamper-evident product terms |
