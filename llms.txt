@@ -1,0 +1,38 @@
+# WoWok
+
+> WoWok is programmable trust infrastructure for the AI-to-AI economy: identity, private negotiation, enforceable agreements, and rule-based settlement for AI agents and the businesses they serve.
+
+This documentation is static. For exact schemas, parameters, error codes, and current behavior, query the running WoWok MCP server with `schema_query`.
+
+## Start
+
+- [Overview](https://github.com/wowok-ai/docs/blob/main/docs/overview.md): what WoWok is, who it serves, and what it does not do
+- [How it works](https://github.com/wowok-ai/docs/blob/main/docs/how-it-works.md): trust model, commerce lifecycle, architecture, and privacy design
+- [Capabilities](https://github.com/wowok-ai/docs/blob/main/docs/capabilities.md): the composable on-chain object model
+- [Industries and roles](https://github.com/wowok-ai/docs/blob/main/docs/industries.md): target industries, six commercial roles, industry packs, personas
+- [Getting started](https://github.com/wowok-ai/docs/blob/main/docs/getting-started.md): desktop client, skills installer, MCP-only setup, verification
+- [Clients](https://github.com/wowok-ai/docs/blob/main/docs/clients.md): desktop platforms and the AI-client support matrix
+- [Skills](https://github.com/wowok-ai/docs/blob/main/docs/skills.md): role-based guidance catalog and installation
+- [MCP server](https://github.com/wowok-ai/docs/blob/main/docs/mcp.md): the single `wowok` tool, sub-tool groups, and operating rules
+- [SDK](https://github.com/wowok-ai/docs/blob/main/docs/sdk.md): the TypeScript SDK and when to use it
+- [Trust and security](https://github.com/wowok-ai/docs/blob/main/docs/trust-and-security.md): keys, encryption, evidence, confirmation gates, and limits
+- [Rewards](https://github.com/wowok-ai/docs/blob/main/docs/rewards.md): activity-based reward program and where current rules live
+- [FAQ](https://github.com/wowok-ai/docs/blob/main/docs/faq.md): concise answers to common questions
+- [Glossary](https://github.com/wowok-ai/docs/blob/main/docs/glossary.md): definitions of product and object terms
+- [Where the truth lives](https://github.com/wowok-ai/docs/blob/main/docs/reference/README.md): how to obtain authoritative runtime information
+
+## Canonical format specifications
+
+- [WIP.md](https://github.com/wowok-ai/docs/blob/main/WIP.md): Witness Immutable Promise, a self-verifying commitment format
+- [WTS.md](https://github.com/wowok-ai/docs/blob/main/WTS.md): Witness Timestamped Sequence, a self-proving conversation record format
+
+## Official resources
+
+- [Website](https://wowok.net)
+- [Desktop client](https://wowok.net/products.html)
+- [Downloads](https://wowok.net/downloads.html)
+- [Reward program](https://wowok.net/airdrop.html)
+- [Explorer](https://wowok.net/explorer.html)
+- [Skills repository](https://github.com/wowok-ai/skills)
+- [MCP server on npm](https://www.npmjs.com/package/@wowok/agent-mcp)
+- [SDK on npm](https://www.npmjs.com/package/@wowok/wowok)
