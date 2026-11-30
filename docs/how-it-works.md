@@ -98,6 +98,7 @@ The AI:
 The AI does not:
 
 - hold keys on a remote server;
+- see, export, or request private keys — key material is transparent to the AI and managed only by the owner through the Client;
 - override Guard conditions;
 - move funds without a confirmation gate;
 - invent protocol capabilities that the contracts do not provide.

@@ -11,7 +11,7 @@ It intentionally does **not** duplicate the API reference. Interface details liv
 | Understand what WoWok is | [Overview](overview.md) |
 | Understand the trust model and lifecycle | [How it works](how-it-works.md) |
 | See the capability and object model | [Capabilities](capabilities.md) |
-| Know whether it fits your industry or role | [Industries](industries.md) |
+| Know whether it fits your industry or role — or how to build outside both | [Industries](industries.md) |
 | Install and run it | [Getting started](getting-started.md) |
 | Check whether your AI client is supported | [Clients](clients.md) |
 | Understand the guided workflow layer | [Skills](skills.md) |

@@ -10,14 +10,17 @@ Definitions are intentionally short. For exact fields and operations, query the 
 | **MCP** | Model Context Protocol — the standard an AI client uses to call external tools. |
 | **Sub-tool** | A capability invoked through the single `wowok` MCP tool. |
 | **Skill** | A role-based guidance package installed into an AI client. |
-| **Industry pack** | A distributable unit of industry-specific business knowledge. |
+| **Industry pack** | A distributable unit of industry-specific business knowledge, used as a starting point rather than a constraint. |
+| **Business emergence** | Building a business structure from a merchant's own delivery, payment, exit, and redress answers instead of inheriting an industry template. |
+| **Role** | The effective part an account plays on a specific object and operation; one account can hold several roles at once. |
 | **Persona** | The AI's configured understanding of an account's identity and stance. |
 
 ## Objects
 
 | Term | Definition |
 |------|------------|
-| **Account** | A local identity with keys used to sign transactions. |
+| **Account** | A local identity holding a Falcon-512 post-quantum keypair, used to sign transactions. |
+| **Falcon-512** | A lattice-based post-quantum signature scheme (NIST FN-DSA-512, FIPS 206) used for all WoWok-native signing and verification. |
 | **Permission** | An access-control object defining who may perform which operations. |
 | **Passport** | Verifiable credentials attached to an account. |
 | **Personal** | A public on-chain profile. |

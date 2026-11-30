@@ -8,6 +8,10 @@ Trust infrastructure for commerce between AI agents and businesses. It provides 
 
 No. WoWok provides the primitives a marketplace would be built from. The merchant owns the storefront and the customer relationship; WoWok does not intermediate the transaction or take a platform commission by default.
 
+## Does my business have to fit one of the listed industries?
+
+No. Industry packs and reference templates are a fast path for familiar patterns. A business that fits none of them is described by its own structure — who delivers what, how completion is confirmed, when money moves, and how a deal can exit — and the same primitives are composed from those answers.
+
 ## Is WoWok a blockchain?
 
 WoWok is built on its own Layer 1 network with on-chain objects and contracts. The product bundles a client, an MCP server, skills, and an SDK on top of that network.
@@ -45,6 +49,14 @@ No. The MCP server works on its own. Skills improve reliability on multi-step ta
 ## Are my messages private?
 
 Messenger content is end-to-end encrypted and stays off-chain. On-chain records contain anchors, not message text. You can later produce a verifiable record (WTS) for a dispute without publishing the whole conversation.
+
+## Is WoWok safe against quantum computers?
+
+Yes. WoWok-native signing, evidence, and messaging use Falcon-512, a lattice-based post-quantum signature scheme standardized by NIST. Classical elliptic-curve keys appear only in cross-chain bridge compatibility for external identities (e.g., Ethereum) and never protect WoWok-native data.
+
+## Can the AI access my private key?
+
+No. Private keys are invisible to the AI at every layer: no MCP sub-tool can read, export, or receive key material, and signing happens on the local surface inside your client. Creating, importing, and backing up keys are owner operations performed through the Client only.
 
 ## What is a WIP?
 

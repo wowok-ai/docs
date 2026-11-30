@@ -89,7 +89,7 @@ Order ── Progress ── Guard ── Allocation
                      └─ Arbitration (if needed)
 ```
 
-Because the objects are generic, the same set supports e-commerce, freelance work, rentals, courses, travel bookings, subscriptions, crowdfunding, group buying, and delivery.
+Because the objects are generic, the same set supports e-commerce, freelance work, rentals, courses, travel bookings, subscriptions, crowdfunding, group buying, and delivery. Industry packs make familiar patterns faster to assemble; they are not required, and a business with no matching vertical uses the same objects.
 
 ## Runtime reference
 

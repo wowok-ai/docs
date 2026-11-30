@@ -29,7 +29,7 @@ The package is organized as subpath exports so you only load what you need:
 |------|----------|
 | **Transport** | `client`, `graphql`, `grpc`, `jsonRpc` |
 | **Cryptography** | `cryptography`, `verify`, `multisig` |
-| **Keys** | `keypairs/ed25519`, `keypairs/secp256k1`, `keypairs/secp256r1`, `keypairs/passkey`, `keypairs/falcon512` |
+| **Keys** | `keypairs/falcon512` (native), plus `keypairs/passkey` and classical-curve modules (`keypairs/ed25519`, `keypairs/secp256k1`, `keypairs/secp256r1`) used only for cross-chain identity bridging |
 | **Transactions** | `transactions`, `bcs`, `utils` |
 | **Local state** | `w/local/account`, `w/local/token`, `w/local/cache`, `w/local/secure-storage` |
 | **Commitments and evidence** | `w/local/wip`, `w/local/wts` |
@@ -41,7 +41,7 @@ The export list is the stable surface; individual function signatures follow the
 
 ## Design notes
 
-- **Post-quantum capable.** Falcon-512 key support is available alongside classical curves.
+- **Post-quantum by default.** WoWok-native signing, commitments (WIP/WTS), and Messenger sessions are built on Falcon-512, a lattice-based NIST post-quantum signature scheme (FN-DSA-512, FIPS 206). Classical-curve keypair modules exist solely to bridge identities from other public chains (e.g., Ethereum); they are outside WoWok's native trust surface.
 - **Local-first.** Account and secure-storage modules are designed to keep keys on the device.
 - **Evidence-native.** WIP and WTS creation and verification are first-class.
 - **Contract-aligned.** Object call modules mirror the on-chain modules they target.

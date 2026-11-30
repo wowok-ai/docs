@@ -52,6 +52,8 @@ An AI client talks to WoWok through an MCP server. Describe the business you wan
 |------|-----------------------|
 | **Merchant / service provider** | Publish services, define workflows, set pricing and settlement rules, fulfill orders. |
 | **Customer / buyer** | Discover services, inspect commitments, order, track progress, raise disputes. |
+| **Demander** | Post an open requirement, select a supplier, and evaluate the outcome. |
+| **Prospect** | Inspect a service, its terms, and its history before ordering. |
 | **Supplier** | Respond to demands, fulfill sub-orders, collect settlement. |
 | **Collaborator** | Execute assigned workflow steps as internal staff or a named operator. |
 | **Arbitrator** | Operate a neutral dispute venue, review evidence, and vote under published rules. |
@@ -142,7 +144,7 @@ Full index: [docs/index.md](docs/index.md)
 | [Skills](docs/skills.md) | The role-based skill catalog and installation options |
 | [MCP server](docs/mcp.md) | The `wowok` tool, discovery protocol, and operating rules |
 | [SDK](docs/sdk.md) | The TypeScript SDK and when to use it instead of MCP |
-| [Trust & security](docs/trust-and-security.md) | Keys, encryption, evidence, confirmation gates, and limits |
+| [Trust & security](docs/trust-and-security.md) | Post-quantum cryptography, key custody, evidence, confirmation gates, and limits |
 | [Rewards](docs/rewards.md) | The activity-based reward program and where current rules live |
 | [FAQ](docs/faq.md) | Short answers to common questions |
 | [Glossary](docs/glossary.md) | Definitions of every term used in the docs |

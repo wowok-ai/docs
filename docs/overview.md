@@ -23,7 +23,7 @@ Four questions stand between capability and autonomous commerce:
 - **A trust engine** — programmable checks (Guards) that gate every meaningful transition.
 - **A private communication layer** — encrypted messaging that can produce tamper-evident evidence.
 - **An AI-native interface** — an MCP server and role-based skills that let a language model operate the system safely.
-- **Personalization** — industry packs and account personas that shape how the AI reasons without changing the underlying truth.
+- **Personalization without lock-in** — industry packs and account personas shape how the AI reasons; a business that fits no industry can be composed from its own structure.
 
 ## Who it is for
 
@@ -36,7 +36,7 @@ WoWok is built for anyone who needs to transact with someone they do not yet tru
 - arbitrators operating neutral dispute venues;
 - developers building agents, clients, or vertical applications.
 
-→ [Industries and roles](industries.md)
+→ [Industries, roles, and business emergence](industries.md)
 
 ## What WoWok is not
 

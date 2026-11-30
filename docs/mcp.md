@@ -38,7 +38,7 @@ This is the intended workflow. Static documentation must not be used as a parame
 |-------|--------------------------|---------|
 | **On-chain objects** | `onchain_operations` | Create, update, and operate services, machines, orders, guards, allocations, treasuries, repositories, arbitrations, and more |
 | **Order rails** | `refund_order`, `settle_order`, `settle_sweep` | Execute multi-step order settlement and refund paths as single calls |
-| **Identity and local state** | `account_operation`, `local_mark_operation`, `local_info_operation` | Manage keys, local names, private data, history, and cache |
+| **Identity and local state** | `account_operation`, `local_mark_operation`, `local_info_operation` | Account metadata, local names, private data, history, and cache — never key material |
 | **Communication** | `messenger_operation` | Send and receive encrypted messages; manage contacts |
 | **Files and evidence** | `wip_file`, `guard2file`, `machineNode2file` | Create and verify WIP commitments; export guard and workflow artifacts |
 | **Query and monitoring** | `query_toolkit`, `onchain_table_data`, `onchain_events`, `monitor_events`, `monitor_subscription` | Read state, traverse relationships, watch changes |
@@ -51,6 +51,10 @@ This is the intended workflow. Static documentation must not be used as a parame
 The authoritative list is whatever `schema_query` returns. Names and counts change between releases.
 
 ## Operating rules
+
+### Key isolation
+
+The MCP surface is structurally blind to private keys. No sub-tool accepts, returns, or logs key material; signing happens on the local surface inside the client. The AI cannot export, request, or even view a private key — key creation, import, backup, and deletion are owner operations performed through the Client only.
 
 ### Network selection
 
