@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "description": "LLM Config",
-  "lastUpdated": "2026-12-02",
+  "lastUpdated": "2026-12-03",
   "modelAliases": {
     "deepseek-v4-flash": "deepseek-flash",
     "claude-haiku-4-5": "claude-haiku-5-5",
@@ -92,10 +92,12 @@
       "region": "global",
       "auth": "oauth",
       "models": [
+        "~recursive/flint-latest:free",
+        "recursive/flint-v1.1:free",
         "scaledown/toolcall:free",
         "baidu/ernie-5.5-flash-preview:free",
         "liquid/lfm-3-1.7b:free",
-        "recursive/flint-v1.0:free",
+        "particle-ai/particle-1:free",
         "nvidia/nemotron-3.5-super-vl:free",
         "nvidia/nemotron-3.5-lightning:free",
         "nvidia/nemotron-3-ultra-550b-a55b:free",
