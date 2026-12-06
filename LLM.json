@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "description": "LLM Config",
-  "lastUpdated": "2026-12-06",
+  "lastUpdated": "2026-12-07",
   "modelAliases": {
     "deepseek-v4-flash": "deepseek-flash",
     "gemini-3.7-flash": "gemini-3.8-flash",
@@ -47,10 +47,7 @@
     "models.inference.ai.azure.com": "OpenRouter"
   },
   "freeModels": [
-    "openai-fast",
-    "gpt-oss-120b",
-    "Qwen3.5-397B-A17B",
-    "Qwen3.8-27B"
+    "openai-fast"
   ],
   "providers": [
     {
@@ -69,47 +66,14 @@
       ]
     },
     {
-      "name": "OVH Free",
+      "name": "FreeLLMAPI (local)",
       "type": "openai",
-      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-      "defaultModel": "gpt-oss-120b",
-      "region": "global",
-      "auth": "anonymous",
-      "bootstrap": {
-        "group": "wowok-default",
-        "priority": 20
-      },
+      "baseUrl": "http://localhost:3001/v1",
+      "defaultModel": "auto",
+      "region": "local",
       "models": [
-        "gpt-oss-120b",
-        "Qwen3.5-397B-A17B",
-        "Qwen3.8-27B",
-        "Qwen3.6-27B",
-        "Qwen3-32B",
-        "Meta-Llama-3_3-70B-Instruct",
-        "Mistral-Small-3.2-24B-Instruct-2506",
-        "gpt-oss-20b",
-        "Qwen2.5-VL-72B-Instruct",
-        "DeepSeek-R1-Distill-Llama-70B"
-      ],
-      "discovery": {
-        "kind": "openai-models",
-        "path": "/models",
-        "anonymous": true,
-        "exclude": [
-          "embedding",
-          "whisper",
-          "tts",
-          "stable-diffusion",
-          "guard",
-          "bge-",
-          "ppl"
-        ],
-        "reasoningPatterns": [
-          "qwen3",
-          "gpt-oss",
-          "deepseek-r1"
-        ]
-      }
+        "auto"
+      ]
     },
     {
       "name": "OpenRouter",
