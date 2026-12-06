@@ -1,28 +1,39 @@
 {
   "version": "2.0",
   "description": "LLM Config",
-  "lastUpdated": "2026-12-05",
+  "lastUpdated": "2026-12-06",
   "modelAliases": {
     "deepseek-v4-flash": "deepseek-flash",
-    "claude-haiku-4-5": "claude-haiku-5-5",
     "gemini-3.7-flash": "gemini-3.8-flash",
     "glm-5.2": "glm-5.3",
     "kimi-k2.6": "kimi-k3",
     "kimi-k2.7-code": "kimi-k3",
     "mimo-v2.5-pro": "mimo-v2.6-pro",
-    "mimo-v2.5": "mimo-v2.6-flash"
+    "mimo-v2.5": "mimo-v2.6-flash",
+    "qwen4-max-preview": "qwen4-max"
   },
   "retiredModels": {
-    "gpt-4.1": "gpt-6.1-terra",
-    "gpt-4.1-mini": "gpt-6-luna",
-    "gpt-5": "gpt-6-astra",
-    "gpt-5-mini": "gpt-6-luna",
-    "gpt-5.6-sol": "gpt-6.1-sol",
-    "gpt-5.6-terra": "gpt-6.1-terra",
-    "gpt-5.6-luna": "gpt-6-luna",
-    "gpt-6-sol": "gpt-6.1-sol",
+    "gpt-4.1": "gpt-5.5",
+    "gpt-4.1-mini": "gpt-5.4-mini",
+    "gpt-5": "gpt-5.5",
+    "gpt-5-mini": "gpt-5.4-mini",
+    "gpt-5.6-sol": "gpt-5.5",
+    "gpt-5.6-terra": "gpt-5.5",
+    "gpt-5.6-luna": "gpt-5.4-nano",
+    "gpt-6-sol": "gpt-5.5",
+    "gpt-6.1-terra": "gpt-5.5",
+    "gpt-6.1-sol": "gpt-5.5",
+    "gpt-6-astra": "gpt-5.5",
+    "gpt-6-luna": "gpt-5.4-nano",
+    "claude-fable-5-1": "claude-opus-4-7",
+    "claude-opus-5-5": "claude-opus-4-7",
+    "claude-sonnet-5-5": "claude-sonnet-4-6",
+    "claude-opus-5": "claude-opus-4-7",
+    "claude-sonnet-5": "claude-sonnet-4-6",
+    "claude-haiku-5-5": "claude-haiku-4-5",
     "deepseek-v3.1": "deepseek-v4-pro",
-    "thinkingmachines/inkling-small:free": "thinkingmachines/inkling-2-small:free",
+    "thinkingmachines/inkling-small:free": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "thinkingmachines/inkling-2-small:free": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "nvidia/nemotron-3-super-120b-a12b:free": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "nvidia/nemotron-3.5-content-safety:free": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "inclusionai/ling-3.0-flash-sante:free": "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -36,17 +47,17 @@
     "models.inference.ai.azure.com": "OpenRouter"
   },
   "freeModels": [
-    "Qwen3.5-397B-A17B",
+    "openai-fast",
     "gpt-oss-120b",
-    "Qwen3.8-27B",
-    "Qwen3.6-27B"
+    "Qwen3.5-397B-A17B",
+    "Qwen3.8-27B"
   ],
   "providers": [
     {
-      "name": "OVH Free",
+      "name": "Pollinations",
       "type": "openai",
-      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-      "defaultModel": "Qwen3.5-397B-A17B",
+      "baseUrl": "https://text.pollinations.ai/v1",
+      "defaultModel": "openai-fast",
       "region": "global",
       "auth": "anonymous",
       "bootstrap": {
@@ -54,15 +65,31 @@
         "priority": 10
       },
       "models": [
-        "Qwen3.5-397B-A17B",
+        "openai-fast"
+      ]
+    },
+    {
+      "name": "OVH Free",
+      "type": "openai",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "defaultModel": "gpt-oss-120b",
+      "region": "global",
+      "auth": "anonymous",
+      "bootstrap": {
+        "group": "wowok-default",
+        "priority": 20
+      },
+      "models": [
         "gpt-oss-120b",
+        "Qwen3.5-397B-A17B",
         "Qwen3.8-27B",
         "Qwen3.6-27B",
-        "Mistral-Small-3.2-24B-Instruct-2506",
+        "Qwen3-32B",
         "Meta-Llama-3_3-70B-Instruct",
-        "Qwen3.5-9B",
+        "Mistral-Small-3.2-24B-Instruct-2506",
         "gpt-oss-20b",
-        "Qwen2.5-VL-72B-Instruct"
+        "Qwen2.5-VL-72B-Instruct",
+        "DeepSeek-R1-Distill-Llama-70B"
       ],
       "discovery": {
         "kind": "openai-models",
@@ -92,19 +119,19 @@
       "region": "global",
       "auth": "oauth",
       "models": [
-        "stealth/tinsel-alpha",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
         "~recursive/flint-latest:free",
         "recursive/flint-v1.1:free",
         "scaledown/toolcall:free",
         "baidu/ernie-5.5-flash-preview:free",
-        "liquid/lfm-3-1.7b:free",
         "particle-ai/particle-1:free",
         "nvidia/nemotron-3.5-super-vl:free",
         "nvidia/nemotron-3.5-lightning:free",
-        "nvidia/nemotron-3-ultra-550b-a55b:free",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-        "google/gemma-4-26b-a4b-it:free",
         "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "liquid/lfm-3-1.7b:free",
+        "stealth/tinsel-alpha",
         "openrouter/free"
       ]
     },
@@ -112,65 +139,61 @@
       "name": "OpenAI",
       "type": "openai",
       "baseUrl": "https://api.openai.com/v1",
-      "defaultModel": "gpt-6.1-terra",
+      "defaultModel": "gpt-5.5",
       "region": "global",
       "models": [
-        "gpt-6.1-terra",
-        "gpt-6.1-sol",
-        "gpt-6-astra",
-        "gpt-6-luna"
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-mini",
+        "gpt-5.4-nano"
       ],
       "modelSpecs": {
-        "gpt-6.1-terra": {
-          "displayName": "GPT-6.1 Terra",
-          "contextWindow": 1050000,
+        "gpt-5.5": {
+          "displayName": "GPT-5.5",
+          "contextWindow": 1000000,
           "maxOutput": 128000,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true,
           "pricing": {
-            "inputCacheMiss": 1,
-            "inputCacheHit": 0.05,
-            "output": 5
+            "inputCacheMiss": 5,
+            "output": 30
           }
         },
-        "gpt-6.1-sol": {
-          "displayName": "GPT-6.1 Sol",
-          "contextWindow": 1050000,
+        "gpt-5.4": {
+          "displayName": "GPT-5.4",
+          "contextWindow": 1000000,
           "maxOutput": 128000,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true,
           "pricing": {
-            "inputCacheMiss": 2,
-            "inputCacheHit": 0.1,
-            "output": 10
+            "inputCacheMiss": 2.5,
+            "output": 15
           }
         },
-        "gpt-6-astra": {
-          "displayName": "GPT-6 Astra",
-          "contextWindow": 1050000,
+        "gpt-5.4-mini": {
+          "displayName": "GPT-5.4 Mini",
+          "contextWindow": 400000,
           "maxOutput": 128000,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true,
           "pricing": {
-            "inputCacheMiss": 10,
-            "inputCacheHit": 1,
-            "output": 50
+            "inputCacheMiss": 0.75,
+            "output": 4.5
           }
         },
-        "gpt-6-luna": {
-          "displayName": "GPT-6 Luna",
-          "contextWindow": 1050000,
+        "gpt-5.4-nano": {
+          "displayName": "GPT-5.4 Nano",
+          "contextWindow": 400000,
           "maxOutput": 128000,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true,
           "pricing": {
-            "inputCacheMiss": 0.1,
-            "inputCacheHit": 0.01,
-            "output": 0.5
+            "inputCacheMiss": 0.2,
+            "output": 1.25
           }
         }
       }
@@ -179,56 +202,16 @@
       "name": "Anthropic",
       "type": "anthropic",
       "baseUrl": "https://api.anthropic.com/v1",
-      "defaultModel": "claude-opus-5-5",
+      "defaultModel": "claude-opus-4-7",
       "region": "global",
       "models": [
-        "claude-fable-5-1",
-        "claude-opus-5-5",
-        "claude-sonnet-5-5",
-        "claude-opus-5",
-        "claude-sonnet-5",
-        "claude-haiku-5-5"
+        "claude-opus-4-7",
+        "claude-sonnet-4-6",
+        "claude-haiku-4-5"
       ],
       "modelSpecs": {
-        "claude-fable-5-1": {
-          "displayName": "Claude Fable 5.1",
-          "contextWindow": 1000000,
-          "maxOutput": 128000,
-          "toolCalls": true,
-          "jsonOutput": true,
-          "reasoning": true,
-          "pricing": {
-            "inputCacheMiss": 10,
-            "inputCacheHit": 0.25,
-            "output": 50
-          }
-        },
-        "claude-opus-5-5": {
-          "displayName": "Claude Opus 5.5",
-          "contextWindow": 1000000,
-          "maxOutput": 128000,
-          "toolCalls": true,
-          "jsonOutput": true,
-          "reasoning": true,
-          "pricing": {
-            "inputCacheMiss": 2,
-            "output": 10
-          }
-        },
-        "claude-sonnet-5-5": {
-          "displayName": "Claude Sonnet 5.5",
-          "contextWindow": 1000000,
-          "maxOutput": 128000,
-          "toolCalls": true,
-          "jsonOutput": true,
-          "reasoning": true,
-          "pricing": {
-            "inputCacheMiss": 1,
-            "output": 5
-          }
-        },
-        "claude-opus-5": {
-          "displayName": "Claude Opus 5",
+        "claude-opus-4-7": {
+          "displayName": "Claude Opus 4.7",
           "contextWindow": 1000000,
           "maxOutput": 128000,
           "toolCalls": true,
@@ -236,33 +219,31 @@
           "reasoning": true,
           "pricing": {
             "inputCacheMiss": 5,
-            "inputCacheHit": 0.5,
             "output": 25
           }
         },
-        "claude-sonnet-5": {
-          "displayName": "Claude Sonnet 5",
+        "claude-sonnet-4-6": {
+          "displayName": "Claude Sonnet 4.6",
           "contextWindow": 1000000,
-          "maxOutput": 128000,
+          "maxOutput": 64000,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true,
           "pricing": {
-            "inputCacheMiss": 2,
-            "inputCacheHit": 0.2,
-            "output": 10
+            "inputCacheMiss": 3,
+            "output": 15
           }
         },
-        "claude-haiku-5-5": {
-          "displayName": "Claude Haiku 5.5",
-          "contextWindow": 1000000,
-          "maxOutput": 128000,
+        "claude-haiku-4-5": {
+          "displayName": "Claude Haiku 4.5",
+          "contextWindow": 200000,
+          "maxOutput": 64000,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true,
           "pricing": {
-            "inputCacheMiss": 0.1,
-            "output": 0.5
+            "inputCacheMiss": 1,
+            "output": 5
           }
         }
       }
@@ -302,8 +283,8 @@
         },
         "gemini-3.1-pro-preview": {
           "displayName": "Gemini 3.1 Pro Preview",
-          "contextWindow": 1000000,
-          "maxOutput": 8192,
+          "contextWindow": 1048576,
+          "maxOutput": 65536,
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true
@@ -558,16 +539,27 @@
       "name": "Alibaba Qwen",
       "type": "openai",
       "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-      "defaultModel": "qwen3.8-max",
+      "defaultModel": "qwen4-max",
       "region": "cn",
       "models": [
+        "qwen4-max",
         "qwen3.8-max",
-        "qwen4-max-preview",
+        "qwen4-35b-a3b",
         "qwen3.8-flash",
-        "qwen3.7-max",
-        "qwen3.7-plus"
+        "qwen3.7-max"
       ],
       "modelSpecs": {
+        "qwen4-max": {
+          "displayName": "Qwen 4 Max",
+          "contextWindow": 1000000,
+          "toolCalls": true,
+          "jsonOutput": true,
+          "reasoning": true,
+          "pricing": {
+            "inputCacheMiss": 1.41,
+            "output": 4.23
+          }
+        },
         "qwen3.8-max": {
           "displayName": "Qwen 3.8 Max",
           "contextWindow": 1000000,
@@ -581,8 +573,8 @@
             "output": 5.14
           }
         },
-        "qwen4-max-preview": {
-          "displayName": "Qwen 4 Max Preview",
+        "qwen4-35b-a3b": {
+          "displayName": "Qwen 4 35B A3B",
           "contextWindow": 1000000,
           "toolCalls": true,
           "jsonOutput": true,
@@ -606,18 +598,6 @@
           "toolCalls": true,
           "jsonOutput": true,
           "reasoning": true
-        },
-        "qwen3.7-plus": {
-          "displayName": "Qwen 3.7 Plus",
-          "contextWindow": 1000000,
-          "maxOutput": 65536,
-          "toolCalls": true,
-          "jsonOutput": true,
-          "reasoning": true,
-          "pricing": {
-            "inputCacheMiss": 0.34,
-            "output": 1.37
-          }
         }
       }
     },
