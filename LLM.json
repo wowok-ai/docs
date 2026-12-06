@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "description": "LLM Config",
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-08",
   "modelAliases": {
     "deepseek-v4-flash": "deepseek-flash",
     "gemini-3.7-flash": "gemini-3.8-flash",
@@ -44,27 +44,12 @@
   "retiredProviders": {
     "GitHub Models": "OpenRouter",
     "models.github.ai": "OpenRouter",
-    "models.inference.ai.azure.com": "OpenRouter"
+    "models.inference.ai.azure.com": "OpenRouter",
+    "Pollinations": "OpenRouter",
+    "WoWok Default": "OpenRouter"
   },
-  "freeModels": [
-    "openai-fast"
-  ],
+  "freeModels": [],
   "providers": [
-    {
-      "name": "Pollinations",
-      "type": "openai",
-      "baseUrl": "https://text.pollinations.ai/v1",
-      "defaultModel": "openai-fast",
-      "region": "global",
-      "auth": "anonymous",
-      "bootstrap": {
-        "group": "wowok-default",
-        "priority": 10
-      },
-      "models": [
-        "openai-fast"
-      ]
-    },
     {
       "name": "FreeLLMAPI (local)",
       "type": "openai",
