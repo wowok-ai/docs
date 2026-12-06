@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "description": "LLM Config",
-  "lastUpdated": "2026-12-08",
+  "lastUpdated": "2026-12-06",
   "modelAliases": {
     "deepseek-v4-flash": "deepseek-flash",
     "gemini-3.7-flash": "gemini-3.8-flash",
@@ -68,19 +68,19 @@
       "region": "global",
       "auth": "oauth",
       "models": [
-        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "stealth/tinsel-alpha",
         "~recursive/flint-latest:free",
         "recursive/flint-v1.1:free",
         "scaledown/toolcall:free",
         "baidu/ernie-5.5-flash-preview:free",
+        "liquid/lfm-3-1.7b:free",
         "particle-ai/particle-1:free",
         "nvidia/nemotron-3.5-super-vl:free",
         "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-        "google/gemma-4-31b-it:free",
         "google/gemma-4-26b-a4b-it:free",
-        "liquid/lfm-3-1.7b:free",
-        "stealth/tinsel-alpha",
+        "google/gemma-4-31b-it:free",
         "openrouter/free"
       ]
     },
