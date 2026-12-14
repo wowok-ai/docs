@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "description": "LLM Config",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-14",
   "modelAliases": {
     "deepseek-v4-flash": "deepseek-flash",
     "gemini-3.7-flash": "gemini-3.8-flash",
@@ -74,6 +74,8 @@
         "scaledown/toolcall:free",
         "liquid/lfm-3-1.7b:free",
         "nvidia/nemotron-3.5-super-vl:free",
+        "~z-ai/glm-latest:free",
+        "z-ai/glm-5.3:free",
         "nvidia/nemotron-3.5-lightning:free",
         "nvidia/nemotron-3-ultra-550b-a55b:free",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
