@@ -53,7 +53,9 @@ jobs:
           git config user.email "bot@wowok.net"
           git add LLM.json
           git commit -m "chore(llm): auto-refresh free model catalog"
-          git push
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
 
   merge-docs:
     if: github.event_name == 'push'
