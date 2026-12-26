@@ -9,17 +9,23 @@ on:
     # the client-side direct adapters cover freshness in between runs.
     - cron: "0 */6 * * *"
   workflow_dispatch: {}
+  # Local checkouts push their main to this branch instead of main directly
+  # (remote.github.push = refs/heads/main:refs/heads/docs). This job merges it
+  # into main, so local pushes never race against the bot's commits.
+  push:
+    branches: [docs]
 
 permissions:
   contents: write
 
-# Avoid overlapping runs if a previous run is slow on smoke probes.
+# One writer at a time for main: serializes scheduled refresh and docs merges.
 concurrency:
-  group: free-models-sync
+  group: docs-main-writer
   cancel-in-progress: false
 
 jobs:
   sync:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -48,3 +54,20 @@ jobs:
           git add LLM.json
           git commit -m "chore(llm): auto-refresh free model catalog"
           git push
+
+  merge-docs:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge docs branch into main
+        run: |
+          git config user.name "wowok-bot"
+          git config user.email "bot@wowok.net"
+          git merge --no-edit origin/docs
+          git push origin main
