@@ -115,7 +115,7 @@ Manual MCP registration:
 }
 ```
 
-**Requirements:** Node.js 20 or newer.
+**Requirements:** Node.js 22.5 or newer (the SDK itself requires Node.js 22+).
 
 ## When to use skills instead
 

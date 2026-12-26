@@ -48,11 +48,11 @@ No. The MCP server works on its own. Skills improve reliability on multi-step ta
 
 ## Are my messages private?
 
-Messenger content is end-to-end encrypted with post-quantum session keys and stays off-chain. On-chain records contain anchors, not message text. You can later produce a verifiable record (WTS) for a dispute without publishing the whole conversation.
+Messenger content is end-to-end encrypted with hybrid post-quantum session keys (X25519 + ML-KEM-768 PQXDH, ML-DSA-65 identity signatures, AES-256-GCM) and stays off-chain. On-chain records contain anchors, not message text. You can later produce a verifiable record (WTS) for a dispute without publishing the whole conversation.
 
 ## Is WoWok safe against quantum computers?
 
-Yes. WoWok-native signing, evidence, and messaging use Falcon-512, a lattice-based post-quantum signature scheme standardized by NIST. Classical elliptic-curve keys appear only in cross-chain bridge compatibility for external identities (e.g., Ethereum) and never protect WoWok-native data.
+Yes, within the stated cryptographic assumptions. WoWok-native chain signatures and server attestations use **ML-DSA-65** (NIST FIPS 204), evidence uses ML-DSA-65 by default with optional ML-DSA-87 / SLH-DSA hybrid seals, and Messenger uses **hybrid PQXDH (X25519 + ML-KEM-768)**. The post-quantum part of the handshake is ML-KEM-768; X25519 is a classical hedge and does not itself resist quantum attacks. No cryptography can protect against endpoint compromise, stolen seeds, phishing, prompt injection, or malicious AI agents — see [Trust and security](trust-and-security.md#threat-model-and-non-goals).
 
 ## Can the AI access my private key?
 

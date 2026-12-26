@@ -20,7 +20,7 @@ A dedicated workspace with the MCP server, skills, encrypted Messenger, project 
 
 The skills package installs role-based guidance and registers the MCP server for the AI clients detected on your machine.
 
-**Requirement:** Node.js 20 or newer.
+**Requirement:** Node.js 22.5 or newer (the SDK itself requires Node.js 22+).
 
 ```bash
 npm install -g @wowok/skills

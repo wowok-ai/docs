@@ -22,7 +22,7 @@ A commerce layer where any two agents — or an agent and a business — can tra
 | Principle | What it means in practice |
 |-----------|---------------------------|
 | **Verify, don't trust** | Every material claim is anchored on-chain: identity, commitments, workflow state, and settlement. |
-| **Private by default, provable when needed** | Negotiations are end-to-end encrypted with post-quantum session keys; either party can later prove what was said and when. |
+| **Private by default, provable when needed** | Negotiations are end-to-end encrypted with hybrid post-quantum session keys (X25519 + ML-KEM-768 PQXDH, ML-DSA-65 signatures); either party can later prove what was said and when. |
 | **You own your business** | Your storefront, workflow, pricing, and customer relationship are on-chain objects you control — not a platform account you rent. |
 | **Rules over discretion** | Agreements execute through inspectable Guards and Machines, not manual approvals. |
 | **Human-in-the-loop for irreversible actions** | The AI may propose; the owner confirms actions that move money or publish immutable objects. |

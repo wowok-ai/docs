@@ -4,19 +4,19 @@
 
 ## Overview
 
-**WTS** (Witness Timestamped Sequence) is a JSON-based file format for creating **self-proving, tamper-proof records of encrypted conversations** from the WoWok Messenger. It captures the complete message history between two parties, including server-attested Merkle proofs, timestamps, and optional digital signatures.
+**WTS** (Witness Timestamped Sequence) is a JSON-based file format for creating **self-proving, tamper-proof records of encrypted conversations** from the WoWok Messenger. It captures the complete message history between two parties, including server-attested Merkle proofs, timestamps, and digital seals.
 
-A WTS file serves as a **standalone evidence package** — anyone can independently verify the authenticity, integrity, and chronology of every message without access to the original server or encryption keys.
+A WTS file serves as an **evidence package**. Its internal consistency can be verified offline without encryption keys, but `verify_wts` only reports `valid: true` when the packet is **sealed** (`meta.signature` present and valid) and its server keys are **official** — confirmed against the chain-anchored keybook or a locally pinned keybook snapshot. If neither is reachable, verification fails closed (self-consistent packet with `officialness: "none"` is not evidence). No original encryption keys are needed.
 
 ### Key Properties
 
 | Property | Mechanism |
 |----------|-----------|
-| **Server Attestation** | Each message includes a server signature over its Merkle tree position |
+| **Server Attestation** | Each message includes an ML-DSA-65 server signature over its Merkle tree position |
 | **Merkle Chain Integrity** | Consecutive messages are linked via `prevRoot` → `merkleRoot` chains |
-| **Tamper Detection** | SHA-256 hash covers the schema identifier and entire payload |
-| **Non-Repudiation** | Optional Falcon-512 digital signature over the entire metadata block |
-| **Self-Verifiable** | All verification data is embedded; no server access required |
+| **Tamper Detection** | SHA-256 hash covers the schema identifier, session, and entire message payload |
+| **Non-Repudiation / Seal** | Required packet seal: ML-DSA-65 (FIPS 204) signature over SHA-256 of canonical metadata; high-assurance seals may append ML-DSA-87 or SLH-DSA signatures (ML-DSA-65/87/SLH-DSA-* all versioned by `algorithm`) |
+| **Self-Verifiable** | Structure, hash, Merkle chain, server signatures and seal are verifiable offline; officialness requires chain keybook or pinned snapshot (fail-closed) |
 | **Cross-Validation** | Metadata fields (`messageCount`, `merkleRoot`) are cross-checked against actual payload content |
 
 ---
@@ -78,7 +78,7 @@ A WTS file serves as a **standalone evidence package** — anyone can independen
 | `leafIndex` | `number` | **Yes** | Position in the server's Merkle tree for this conversation |
 | `prevRoot` | `string` | **Yes** | Merkle tree root **before** this message was inserted (hex-encoded, `0x` prefix) |
 | `merkleRoot` | `string` | **Yes** | Merkle tree root **after** this message was inserted (hex-encoded, `0x` prefix) |
-| `serverSignature` | `string` | **Yes** | Server's Falcon-512 signature over the Merkle tree update (hex-encoded, `0x` prefix) |
+| `serverSignature` | `string` | **Yes** | Server's ML-DSA-65 signature over the Merkle tree update (hex-encoded, `0x` prefix; 3309 bytes / 6618 hex chars) |
 | `serverPublicKeyIndex` | `number` | **Yes** | Index into `meta.serverPublicKeys[]` identifying which server key signed this message |
 | `guardAddress` | `string` | No | Guard object address if message was verified by a Guard |
 | `passportAddress` | `string` | No | Passport address if sender used verified credentials |
@@ -151,11 +151,11 @@ Rules:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `publicKey` | `string` | **Yes** | Server's Falcon-512 public key (hex-encoded, `0x` prefix) |
+| `publicKey` | `string` | **Yes** | Server's ML-DSA-65 public key (hex-encoded, `0x` prefix; 1952 bytes / 3904 hex chars) |
 | `keyId` | `string` | No | Optional key identifier |
 | `validFrom` | `number` | **Yes** | Timestamp from which this key is valid (ms, Unix epoch) |
 | `validUntil` | `number` | No | Timestamp until which this key is valid (ms, Unix epoch) |
-| `algorithm` | `string` | No | Key algorithm identifier |
+| `algorithm` | `string` | No | Key algorithm identifier (default `MLDSA65`; server keys are currently ML-DSA-65) |
 
 > **Design Note:** Server public keys are stored in a deduplicated array in `meta` rather than inline in each message. Messages reference keys by index (`serverPublicKeyIndex`), significantly reducing file size since server keys rarely change during a conversation.
 
@@ -164,8 +164,8 @@ Rules:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `value` | `string` | **Yes** | Base64-encoded signature bytes |
-| `publicKey` | `string` | **Yes** | Public key for verification (Base64-encoded, 897 bytes for Falcon-512) |
-| `algorithm` | `string` | **Yes** | Signature algorithm. Fixed value: `"Falcon512"` |
+| `publicKey` | `string` | **Yes** | Base64-encoded raw public key. ML-DSA-65: 1952 bytes (verification also accepts the 1953-byte 0x07 scheme-flag form); ML-DSA-87: 2592 bytes; SLH-DSA-SHA2-128s: 32 bytes; SLH-DSA-SHA2-192s: 48 bytes |
+| `algorithm` | `string` | **Yes** | Signature algorithm: `"MLDSA65"` (default/native), `"MLDSA87"`, `"SLHDSA-SHA2-128s"`, or `"SLHDSA-SHA2-192s"` |
 | `address` | `string` | No | Signer's blockchain address (hex-encoded, `0x` prefix) |
 
 ---
@@ -184,20 +184,27 @@ This covers the schema identifier, session info, and all messages, preventing ta
 
 ### Signature Computation
 
-When present, `meta.signature` is a Falcon-512 signature over:
+`meta.signature` is **required for `valid: true`** (the packet seal). It is an ML-DSA-65 signature over the **UTF-8 bytes of the lowercase hex string `metaHash`**:
 
 ```
-metaHash = SHA-256( canonicalizeJson(meta_without_signature) )
+metaHash = SHA-256( canonicalizeJson(meta_without_signature) )   // lowercase hex
+signature = MLDSA65.sign( UTF8(metaHash) )
 ```
 
-Where `meta_without_signature` is the `meta` object with the `signature` field excluded. This covers all metadata fields including `serverPublicKeys`.
+Where `meta_without_signature` is the `meta` object with the `signature` field excluded. This covers all metadata fields including `serverPublicKeys`. Note: the signed message is the hex string's UTF-8 bytes, not the raw 32-byte digest.
+
+High-assurance hybrid seals: after `sign_wts` produces the native ML-DSA-65 seal, `append_wts_signature` appends an external signature (e.g. `SLHDSA-SHA2-192s` or `MLDSA87`) over the same `UTF8(metaHash)` message. Verification checks every embedded signature; callers requiring hybrid assurance must require both algorithms.
 
 ### Verification Chain
 
 ```
 { wts, session, messages }  ──SHA-256──►  meta.hash  ──(part of)──►  meta
                                                                        │
-meta (excluding signature)   ──SHA-256──►  metaHash  ──Falcon-512──►  meta.signature
+meta (excluding signature)  ──canonical JSON──SHA-256──►  metaHash hex string
+                                                                       │
+                                                                  UTF-8 bytes
+                                                                       │
+                                                                  ML-DSA-65 ──► meta.signature
 ```
 
 ### Cross-Validation
@@ -253,13 +260,16 @@ To ensure deterministic hash computation, all JSON objects are serialized using 
 
 ## Examples
 
-### Minimal WTS (Two Messages, No Plaintext, No Signature)
+### Minimal WTS (Self-Consistent Only — Not Valid Evidence)
+
+> Without `meta.signature` (and official server attestations) this packet is **not** valid evidence: `verify_wts` returns `valid: false` (`WTS packet is not sealed` / officialness check). It only illustrates the wire shape; long key/signature blobs below are abbreviated placeholders. A real ML-DSA-65 server signature is 3309 bytes (`0x` + 6618 hex chars) and a server public key is 1952 bytes (`0x` + 3904 hex chars).
 
 ```json
 {
   "wts": "https://github.com/wowok-ai/docs/blob/main/WTS.md",
   "payload": {
     "session": {
+      "id": "alice_bob_session_001",
       "participants": [
         "0x1bb68192908d41c470248646cb1b3e9133f310b1bab81878177f20871de9d523",
         "0x463242c3893498318e3b7fa43f4693d3191fd3f819be3792fd9e1573c2608523"
@@ -276,7 +286,7 @@ To ensure deterministic hash computation, all JSON objects are serialized using 
         "leafIndex": 0,
         "prevRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
         "merkleRoot": "0xa63a9f2e727b6755af88acbb81e78d0261061e02d265373f8e786e7b8c5fc16e",
-        "serverSignature": "0x39b74d08e141d7d767edfc84a0295ea4ee99b79573f5c26625dc1f5c3ded1c3de22a99c0b0743bbdd87a2e7023d32edc6ca9ea57016f877b1e03be9b9679567c80d3cd1eeebb3a68117fcc708cb352d5ca7315aaa39be64ce8122912e6b722cd0e39f1d12d1536f5b6765869111e49163fa4ba1c847433cbe70d8e4a2555dec2c525237bb7d683d66cea48736174ec65f5b1a5a3f2ad47cb5da6e264e62270723aaf5f979e8c4a3910f2fd42e5a55c1d97b52e9dc1cddfe365aedfbabb9e7efac86b5ae9715fc438c568a46d133b3db973c318978895061f6fec90c6236320c0b748ec7eab3136344b80d4b8a4a7890b31c9af98dcc6afba9360c2345a8c3216e5268bd52f68c193b7a36295f5badc865973aa25cd74e708c026fc17a127e2c9f790e923c987d0576c2a77f33507f9dd2ed2f39bcc88c5125744fbd049230fc6b85ac2d71da8b24af6ca12f962f775ece2849725a824931c407e7464273688e2a730ea19162658c68e15b0f6e3895b52bc427eac63eb0f4cab7404a35935eed1dcc349c2a45258fda70d9867091c48ac2d7898eb6910a4ea0881a0a07db48e954bcdc1d1eb25ba76a1f5911247fa4f5f37695cf2c4ea69225d197d4faed0206d9e9724ea7ee39012f3e293ac0b147d4190423dec62df45aa3470be0fbac52cadaca9a699ea6e332e66d560a5ebacbf0cca203fafd4513b4a58e68ccbb3944b22489c3db95688ca21dc0adf8615dcdb21ada3b78d702931e739bdcbd6dceee331e8989861d689c37f9d8a0ec20abbcf125df18a8fa6ac9181b83628bc592f44fcdafda2278bea32c5fb39c677be775377b8c9b5f3fa36924f293939df31ad591e44be18d03193a5e58d3f6811b4dd6bfc7b366db6b83bf8c570bd220a3a07a77f1ed21f90eae18864c72cc65d6355980000000000000000000000",
+        "serverSignature": "0x39b7…(placeholder: MLDSA65 3309-byte signature, 6618 hex chars)",
         "serverPublicKeyIndex": 0,
         "msgType": 3,
         "plaintext": "[S3] Hello Bob! First message sent by Alice. 2026-07-14T21:07:09.401Z",
@@ -293,7 +303,7 @@ To ensure deterministic hash computation, all JSON objects are serialized using 
         "leafIndex": 1,
         "prevRoot": "0xa63a9f2e727b6755af88acbb81e78d0261061e02d265373f8e786e7b8c5fc16e",
         "merkleRoot": "0x39fefa08ab2da02151dffc8e118fa15b0f90208cf58dccc354a2fc4d053d1d14",
-        "serverSignature": "0x39f4051da9986b129f06c197d55ffb57b6e22f0bbf5fc41db3f1aabd22eea882330d7fbb1933c437a89acccff35f176bf46b195c953161e3a6d49b7358a1f2a332cd9ef08de873b5d52a5e96bed855158f3131f690b098a7fb8fa4d94b6f0d932f361d4c4c606074e6c97e60f08742ccc2a315caf93379c95b0a8d21f9a90bbdb67bde3a46075f4927792fd27987a831754eaf4a4502e72189da17987c33503d01608b282db572cffdda167f1d0783c252187b3738e2a9f39c6bb378df7bee1d8c7b6d9ad198947919660a945797f73d988bc2dcbe68d0881271b3dc2fb0a7fd3f292782d900bef1a8715b2355b56d1bbb1399ae8955933ad51b330635bfefee8777b7b041b7b048fcbe40ab96dea72f67ffcd3cd08f1711da4f72d3f86bd6db6661870fa4ef5e65e868a5ec5b4f64410662262c4d0d1f6ff7f3428f881c53ed2321a14ad433f6242b46b561bc8e4efda4c6ff90a9e44592250a6b83a579ed04df6060d8dcd7fb7ec2a8f76e8f2f21d051a7c84114ba45921d4c08b563c60ea298139472cbbfb25b32081c22d99f2d9082247f6f7346a99d4ecc5dee199f5cf5e6e9e65a5ebbb474e1e4a05f06baa0d732fc99b58885f9618c7d0a977dc6a0100ddd2664a6545d04ea81b7eb3d7c9a060c8cb9b53e82a86db93d245395e8bdaec87a20d899fc440ba08fd26e981dc6658d4d9537ad2233bce5de0b05e9f137737ddb2feac3d795047870dded44a9207f731f4f75179dc06fb56599a28c350ef7ed43830af726c7394573749644a3c1a0ece289bfab59d15429e6e63590c62ce2b90fd551496279b8dc73111ba06c7a9ef6689256f565d36d13b1d724d2fea2b73b903ab1193441819c638c42fa7d634b54adf234aa095283cc6b231245b6e6ede8fb38b844ce669350cc63fc8b90000000000000000000000000",
+        "serverSignature": "0x39b7…(placeholder: MLDSA65 3309-byte signature, 6618 hex chars)",
         "serverPublicKeyIndex": 0,
         "msgType": 1,
         "plaintext": "[S3] Hi Alice! Reply message from Bob. 2026-07-14T21:07:11.046Z",
@@ -311,7 +321,7 @@ To ensure deterministic hash computation, all JSON objects are serialized using 
         "leafIndex": 2,
         "prevRoot": "0x39fefa08ab2da02151dffc8e118fa15b0f90208cf58dccc354a2fc4d053d1d14",
         "merkleRoot": "0x0293345d66b10a25a08422f52b93c44783ab3046986921563e2488b7317bf6db",
-        "serverSignature": "0x39cba06b591376c9a449726364d5e8e34e3883ebdf436d827cfb6e22d12b96c0c30f9d8f177dea45b9d82266ae94eca6ceeabd8875b62cce4b293b8efddfcac367aad418435f254df9fcf4a10ca4ee3403af81bd51d9ad0d050b50ddcab664f8b7154529427f3fdfd83ede7e87d8d3dfbeb2ea40e9f02cce48dbb8b4b6c8b9616b592424b04a541a2bc0a20dc41a692244557541954418e13f608e6be68d6da2fd996e97f3f7a03a5ad86e28bc79b277cd045e52e73ba8a25f8f390d30851699d6d52fa4e48c37a4a0a18430d03609ae3e53ba6cf21188fbeefbdd671c43159f594e74f5a9689a9c243f7627ff4b6743cb1381a77b386392cc1c44d68a80d0598203f4d1e1b40ae0c3dfc9e6cf4cf3a0ba666fed80562558cd146f490f98937962cdf195c2a54c9f63215ff34489229523e8256ec0c39b474a82a74259d9fd96b26dd0ee64098b55aadde59e3a6e61346aeae3893310e6be050518ba723489243a5c0c573bebfb326a0f2882acbfe661b6dbdba5ab941158ce3885f622d848ea7a87c655866b8b4e958da9bdf919326678300bc205a1316c126c58ba5abd44d9828830495a74822308d71e7f9f6e9067fa69c95a29c51975ef3baf3c0b27fcdec0d098cc25a68c39fe83c0bf71592d32e2682378a3853631ea8492fe577b581e1de8a417bcb43df9e5d18722d75cf4af90f99304dd3c65f37ba6eab84c69ae44d784bbba658b0aba7fafd05ec6122e40e6cd4156448c9f115d607ebdc85cdda9a04fef9137d20bba8d22554cc35b0782402483b5386774ab0e88aa19acd6ad8d549264f0a87faffe32b6e1d17389fb453d557788cbaf1e31a2244562f136d51f6166f914c675225a0ab1e3bb63690cb485c0aa473cba184b2e60fccb512572d017e31dbe5ba14dd76398dc955f89af4037f00000000000000000",
+        "serverSignature": "0x39b7…(placeholder: MLDSA65 3309-byte signature, 6618 hex chars)",
         "serverPublicKeyIndex": 0,
         "msgType": 1,
         "plaintext": "UEsDBBQACAgIAOYo71wAAAAAAAAAAAAAAAAQAC0AczQtdGVzdC1maWxlLnR4dFVUBQABAKVWagoAIAAAAAAAAQAYABCTqr3UE90BEJOqvdQT3QEQk6q91BPdAYsONolVeLF/5rMZ65/saHiyY9Wzrd0v1k99Nq39ye5tjxuauJ62tT5dt/P9nlkQoWfbOp41roco4no2fdvL6Vve75llZGBkpmtgrmtoEmJkaGVgbmVopGdmZhTFBQA1WW3pXgAAAF8AAABQSwECAAMUAAgICADmKO9cNVlt6V4AAABfAAAAEAAtAAAAAAAAAAAApAEAAAAAczQtdGVzdC1maWxlLnR4dFVUBQABAKVWagoAIAAAAAAAAQAYABCTqr3UE90BEJOqvdQT3QEQk6q91BPdAVBLBQYAAAAAAQABAGsAAADFAAAAAAA=",
@@ -341,7 +351,7 @@ To ensure deterministic hash computation, all JSON objects are serialized using 
     "participant": "0x1bb68192908d41c470248646cb1b3e9133f310b1bab81878177f20871de9d523",
     "serverPublicKeys": [
       {
-        "publicKey": "0x09a0442b99e493a08c6456792ca930ba2156f4eadeea5e4acb32bb629a52d82a8a3b9554924533e2ae8a83712c7704d5d18e0a21f2038fe72305405fa0b9ec77607ac9eb33d09524284a32eeeb716ca51fc23994f631a84b14e16cd541e4a174c9a72a6f64e8fb578cbfb06687755b489f4011613286e8282e5a34b464c4909211245aec9af69f61a1922f2a706b2c9009899c0449b5934336e5983a7a2cc04984f22608f9d4d797b2baa885444ecbd0516cf872636d8d2986474430e1073adc9539900a9e051af36535ed6d9985d4531369e686f4b9195303b9a7dc0a2a85c64196e13351cf510aa14c7e0643cb606a648255c4c17b7751dc4816133465d1b4793228251f42a199ba02d07b8e8ab352a56abe1d901b1e083471d4924169102c377294687581c186d844769586225a9ce615ba16be298a1c200ee51376d2d218b3dbe41040f904419c3492440513c4c69c45d6a553ebd0e2609221813287675b6af7189f9b04a58d1057d727bf336441ebf71fa91d6d898be8466c951e9e4abaadb96379e6147921036d10aca331af6e94769071e250f07454dad616a5618be9cf58adef80184e0739d909a79fc854e8e308a1a0e57be29b0df865501493b554b68fb052c0f32ae14731a4d11a5dad50dcf8a82826e578317fe07519f41eb494b4c8520e5809e1e947832b0cfe4b039ae4c869796cb87c03ebae327480af83bd6f2112335b57577c39ba934eadb4b5653d879d604d37385ab82b54bd4ca1bda62399d903eaf6c1181ac134d97898618b43241ee4758212da843d8e1843298d73faaa76736b1d20a8619022255019ae7270fe492a6d65f91382119611fe869a4f9d4abd360a27dec27e92fe110739a7cf9be144b1b4127da33ce20a8ba0da715923a16f699f481a4e39ea9eb6a86e78b0e58ae4a73e7c4891dc14b639b008f826bd7e5d95a8835d948e4af4eb44c59389edf6945f8a2b5aed3cc49dd84d9f321e092b8aa33b7611892dc6857838ede54a6aab213c0d19e84e746429a4b32f65c69ffdf699f30d452e90ba4b13ce5e973daaa7014d0b9a584d22c2c956676019eb21de9d33c8d2e45a1d2b68a162b8daaab9028a159b5799132396ccf14a8d8e5f8d892b38e7093c50e299f3652b83f14b110de0abad9a58f5a38c6351859f06b1aa311ed57e46a529c17fa449313fd0c746913853745bf5aa297b79920a123a325d0476229445e4f60865c76331128eaacc95393a6ab9d368549c32ca131a79d305",
+        "publicKey": "0x…(placeholder: MLDSA65 1952-byte public key, 3904 hex chars)",
         "validFrom": 0
       }
     ]
@@ -400,7 +410,7 @@ To ensure deterministic hash computation, all JSON objects are serialized using 
     "signature": {
       "value": "base64EncodedSignatureValueHere...",
       "publicKey": "Bwl0UgpjuBhHXtrC09LAW30exFURxRBB...",
-      "algorithm": "Falcon512",
+      "algorithm": "MLDSA65",
       "address": "0x3a15ed459db7b7bcd9e1c7cd49c8a58aed5e1fd169cc2a99ead2201fa3ee54a4"
     }
   }
@@ -458,6 +468,7 @@ Three range types are supported:
 | Field | Type | Description |
 |-------|------|-------------|
 | `files` | `string[]` | Paths to generated WTS files |
+| `htmlFiles` | `string[]` | Paths to generated HTML preview files |
 | `totalMessageCount` | `number` | Total messages across all generated files |
 | `timeRange` | `object` | `{ start: number, end: number }` — Time span of captured messages |
 
@@ -465,7 +476,7 @@ Three range types are supported:
 
 ### `verify_wts(wtsFilePath)`
 
-Verifies a WTS file's integrity, Merkle chain, cross-validation fields, and signatures.
+Verifies a WTS file's integrity, Merkle chain, cross-validation fields, server signatures, officialness, and packet seal.
 
 **Parameters:**
 
@@ -477,27 +488,35 @@ Verifies a WTS file's integrity, Merkle chain, cross-validation fields, and sign
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `valid` | `boolean` | Overall verification result |
+| `valid` | `boolean` | True only when self-consistent, every message has a verifying server signature, `meta.signature` seals the packet, and server keys are official (`officialness !== "none"`) |
+| `selfValid` | `boolean` | Offline self-consistency (structure, digest, Merkle chain, server signatures under packet keys, seal) |
+| `officialness` | `"chain" \| "snapshot" \| "none"` | Trust tier confirming server key officialness; `"none"` is not evidence |
+| `serverKeysOfficial` | `boolean` | Every message server key exists in official history with validity covering its timestamp |
+| `serverKeysOfficialNetwork` | `string` | Network partition officialness was scored against |
+| `serverKeyAnchor` | `object` | `{ verified, network, anchoredHash?, computedHash?, reason? }` on-chain keybook anchor verdict |
 | `error` | `string` | Error message if verification failed |
 | `hashValid` | `boolean` | Whether the content hash matches |
 | `hasSignature` | `boolean` | Whether the file contains any signature |
-| `signatureValid` | `boolean` | Whether all signatures are valid (undefined if no signature) |
-| `signatures` | `WtsSignatureVerification[]` | Per-signature verification details |
+| `signatureValid` | `boolean` | Whether all embedded signatures are valid |
+| `signatures` | `WtsSignatureVerification[]` | Per-signature details (`publicKey`, `address?`, `algorithm?`, `valid`) |
+| `attestedCount` | `number` | Messages verified by a server signature under a packet-supplied key |
+| `unattestedCount` | `number` | Messages with no verifying server signature |
 
-**Verification Steps:**
+**Verification Steps (fail-closed):**
 
-1. **Structure validation** — Checks that `wts`, `payload`, and `meta` exist
-2. **Type validation** — Ensures `meta.type === "wts"`
-3. **Merkle chain validation** — Verifies `prevRoot` continuity across all messages
-4. **Hash verification** — Recomputes `SHA-256({ wts, session, messages })` and compares with `meta.hash`
-5. **Cross-validation** — Checks `meta.messageCount` vs actual message count, and `meta.merkleRoot` vs last message's `merkleRoot`
-6. **Signature verification** — If `meta.signature` exists, verifies Falcon-512 signature over `SHA-256(meta_without_signature)`
+1. **Structure & type validation** — Checks `wts`, `payload`, `meta`, `meta.type === "wts"`, non-empty messages
+2. **Merkle chain validation** — Verifies `prevRoot` continuity across all messages
+3. **Hash verification** — Recomputes `SHA-256({ wts, session, messages })` and compares with `meta.hash`
+4. **Cross-validation** — Checks `meta.messageCount` vs actual message count, `meta.merkleRoot` vs last message's `merkleRoot`, session id/leaf index rules
+5. **Server attestation** — Every message must carry a verifying ML-DSA-65 `serverSignature` under a key in `meta.serverPublicKeys`
+6. **Official keybook check** — Server keys must match the official key history and validity windows (chain keybook records or local pinned snapshot); else fail closed
+7. **Seal verification (mandatory)** — `meta.signature` must be present and every embedded signature must verify (UTF-8 of hex `metaHash`); algorithm is dispatched by the `algorithm` field (`MLDSA65`, `MLDSA87`, `SLHDSA-SHA2-128s`, `SLHDSA-SHA2-192s`). A missing seal returns `WTS packet is not sealed`. `valid` requires `selfValid && officialness !== "none"`
 
 ---
 
 ### `sign_wts(wtsFilePath, account, outputPath?)`
 
-Adds a digital signature to an existing WTS file. Supports multi-signature — if the file already has signatures, the new one is appended (or replaces an existing signature from the same public key).
+Adds the native ML-DSA-65 packet seal to an existing WTS file. Supports multi-signature — if the file already has signatures, the new one is appended (or replaces an existing signature from the same algorithm + public key).
 
 **Parameters:**
 
@@ -505,9 +524,28 @@ Adds a digital signature to an existing WTS file. Supports multi-signature — i
 |-----------|------|----------|-------------|
 | `wtsFilePath` | `string` | **Yes** | Path to the WTS file |
 | `account` | `string` | No | Account name or address for signing. If omitted, uses the default account |
-| `outputPath` | `string` | No | Output path (defaults to overwriting the input file) |
+| `outputPath` | `string` | No | Output path (defaults to the workspace `signed_<name>.wts`) |
 
 **Returns:** `Promise<string>` — Path to the signed WTS file.
+
+---
+
+### `append_wts_signature(wtsFilePath, signer, outputPath?)`
+
+Appends an external evidence signature (e.g. `SLHDSA-SHA2-192s` or `MLDSA87`) over `UTF8(metaHash)` for high-assurance hybrid sealing. Call `sign_wts` first for the native ML-DSA-65 seal, then append; `verify_wts` validates every embedded signature.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `wtsFilePath` | `string` | **Yes** | Path to the WTS file |
+| `signer.algorithm` | `string` | **Yes** | `MLDSA65`, `MLDSA87`, `SLHDSA-SHA2-128s`, or `SLHDSA-SHA2-192s` |
+| `signer.publicKey` | `string \| Uint8Array` | **Yes** | Raw public key or base64/0x-hex encoding |
+| `signer.address` | `string` | No | Optional Wow address (only ML-DSA-65 keys derive one automatically) |
+| `signer.sign` | `(message: Uint8Array) => Uint8Array \| Promise<Uint8Array>` | **Yes** | Sign callback receiving the UTF-8 bytes of the hex `metaHash` |
+| `outputPath` | `string` | No | Output path (defaults to workspace) |
+
+**Returns:** `Promise<string>` — Path to the updated WTS file.
 
 ---
 
@@ -532,7 +570,7 @@ Converts a WTS file (or directory of WTS files) to a human-readable HTML page wi
 
 | Scenario | How WTS Is Used |
 |----------|-----------------|
-| **Legal Evidence** | Generate a WTS of a conversation and sign it. The file is a self-contained evidence package with server-attested timestamps and Merkle proofs. |
+| **Legal Evidence** | Generate a WTS of a conversation and seal it with `sign_wts` (optionally append an SLH-DSA/ML-DSA-87 hybrid seal). Validity also requires official server-key verification against the chain keybook or pinned snapshot. |
 | **Dispute Resolution** | In arbitration, both parties can present WTS files of the same conversation. The Merkle chain and server signatures prove message authenticity and order. |
 | **Compliance Auditing** | Organizations generate periodic WTS sequences of business communications for compliance records. |
 | **Contract Negotiation** | During Messenger-based negotiations, a signed WTS captures the full exchange as an immutable record. |
@@ -545,7 +583,7 @@ Converts a WTS file (or directory of WTS files) to a human-readable HTML page wi
 | Component | Relationship |
 |-----------|-------------|
 | **Messenger** | WTS files are generated from Messenger conversation history. They can also be sent as file attachments. |
-| **Account** | Signatures are created using local Account keys (Falcon-512 keypairs). |
+| **Account** | Native seals are created using local Account keys (ML-DSA-65 keypairs); hybrid seals can append external ML-DSA-87 / SLH-DSA signatures. |
 | **Guard** | Messages may reference `guardAddress` if verified by a Guard during sending. |
 | **Passport** | Messages may reference `passportAddress` if the sender used verified credentials. |
 | **Proof** | Individual WTS messages can be submitted on-chain via `proof_message` for permanent timestamping. |
@@ -587,4 +625,4 @@ To minimize file size, server public keys are stored in a deduplicated array (`m
 }
 ```
 
-This is particularly effective for long conversations where the server key rarely changes — a 900-byte public key is stored once instead of being repeated in every message.
+This is particularly effective for long conversations where the server key rarely changes — a 1952-byte ML-DSA-65 public key is stored once instead of being repeated in every message.

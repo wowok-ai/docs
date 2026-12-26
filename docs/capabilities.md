@@ -42,7 +42,10 @@ WoWok exposes a set of composable on-chain objects. This page explains what each
 |------------|---------|-------------|
 | **Treasury** | A team or project fund | Collect revenue and authorize withdrawals |
 | **Allocation** | Rule-based distribution of funds | Split payments among parties, fees, and reserves |
-| **Reward** | Incentive and discount pools | Fund referrals, reviews, or campaign rewards |
+| **Payment** | Payment record | Record settlement flows tied to orders and workflows |
+| **Resource** | Metered resource credits | Account for usage-based or consumable entitlements |
+| **Reward** | Incentive pools | Fund referrals, reviews, or campaign rewards |
+| **Discount** | Discount rules | Publish and apply conditional discounts |
 
 **Why it matters:** money follows the agreement automatically, with a receipt trail.
 
@@ -50,10 +53,11 @@ WoWok exposes a set of composable on-chain objects. This page explains what each
 
 | Capability | Purpose | Typical use |
 |------------|---------|-------------|
-| **Messenger** | End-to-end encrypted, post-quantum communication | Negotiate terms, exchange files, collect evidence |
+| **Messenger** | End-to-end encrypted, hybrid post-quantum communication (X25519 + ML-KEM-768, ML-DSA-65 signatures) | Negotiate terms, exchange files, collect evidence |
 | **Repository** | On-chain structured data | Store records, rosters, and evidence rows |
 | **Proof** | Immutable proof objects | Anchor a hash, signature, or Merkle root on-chain |
 | **Arbitration** | Neutral dispute resolution venue | File disputes, review evidence, vote under published rules |
+| **Engagement** | Credit settlement anchor | Configure a funded pool, liability cap, and independent arbitration venues |
 
 **Why it matters:** private negotiation and public proof coexist. A dispute can rely on verifiable evidence rather than one party's account.
 

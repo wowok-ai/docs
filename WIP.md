@@ -13,7 +13,8 @@ A WIP file serves as a **self-verifiable promise** — any recipient can indepen
 | Property | Mechanism |
 |----------|-----------|
 | **Tamper Detection** | SHA-256 hash covers the schema identifier and entire payload |
-| **Non-Repudiation** | Optional Falcon-512 digital signature over the entire metadata block |
+| **Non-Repudiation** | Optional ML-DSA-65 (FIPS 204) signature over the canonical JSON of the metadata block minus signature; high-assurance seals may additionally append ML-DSA-87 or SLH-DSA signatures |
+| **Algorithm agility** | Signatures carry an explicit `algorithm` field: `MLDSA65`, `MLDSA87`, `SLHDSA-SHA2-128s`, `SLHDSA-SHA2-192s`; unknown algorithms fail closed |
 | **Self-Verifiable** | All verification data is embedded in the file; no external trust required |
 | **AI-Native** | Designed for AI agents to create, exchange, and verify commitments autonomously |
 
@@ -81,8 +82,8 @@ A WIP file serves as a **self-verifiable promise** — any recipient can indepen
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `value` | `string` | **Yes** | Base64-encoded signature bytes |
-| `publicKey` | `string` | **Yes** | Public key for verification (Base64-encoded, 897 bytes for Falcon-512) |
-| `algorithm` | `string` | **Yes** | Signature algorithm. Fixed value: `"Falcon512"` |
+| `publicKey` | `string` | **Yes** | Base64-encoded raw public key. ML-DSA-65: 1952 bytes (verification also accepts the 1953-byte 0x07 scheme-flag form); ML-DSA-87: 2592 bytes; SLH-DSA-SHA2-128s: 32 bytes; SLH-DSA-SHA2-192s: 48 bytes |
+| `algorithm` | `string` | **Yes** | Signature algorithm: `"MLDSA65"` (default/native), `"MLDSA87"`, `"SLHDSA-SHA2-128s"`, or `"SLHDSA-SHA2-192s"` |
 | `address` | `string` | No | Signer's blockchain address (hex-encoded, `0x` prefix) |
 
 ---
@@ -103,20 +104,23 @@ This covers **both** the schema identifier and the entire payload, preventing:
 
 ### Signature Computation
 
-When present, `meta.signature` is a Falcon-512 signature over:
+When present, `meta.signature` is an **ML-DSA-65** signature over the **UTF-8 bytes of `canonicalizeJson(meta_without_signature)`** directly — **not** over its SHA-256 hash:
 
 ```
-metaHash = SHA-256( canonicalizeJson(meta_without_signature) )
+message = canonicalizeJson(meta_without_signature)
+signature = MLDSA65.sign(UTF8(message))
 ```
 
 Where `meta_without_signature` is the `meta` object with the `signature` field excluded. This covers **all** metadata fields (`type`, `version`, `created`, `hash`, `algorithm`), preventing tampering with any meta field.
+
+High-assurance hybrid seals: sign the native ML-DSA-65 seal first, then append an external signature with `append_wip_signature` over the same canonical JSON message (e.g. `SLHDSA-SHA2-192s` or `MLDSA87`). Verification checks every embedded signature; callers requiring hybrid assurance pass `requiredAlgorithms` to `verify_wip`.
 
 ### Verification Chain
 
 ```
 { wip, payload }  ──SHA-256──►  meta.hash  ──(part of)──►  meta
                                                               │
-meta (excluding signature)  ──SHA-256──►  metaHash  ──Falcon-512──►  meta.signature
+meta (excluding signature)  ──canonical JSON──►  UTF-8 bytes  ──ML-DSA-65──►  meta.signature
 ```
 
 ### Tamper Detection Matrix
@@ -220,7 +224,7 @@ Canonical form:
     "signature": {
       "value": "base64EncodedSignatureValueHere...",
       "publicKey": "Bwl0UgpjuBhHXtrC09LAW30exFURxRBB...",
-      "algorithm": "Falcon512",
+      "algorithm": "MLDSA65",
       "address": "0x3a15ed459db7b7bcd9e1c7cd49c8a58aed5e1fd169cc2a99ead2201fa3ee54a4"
     }
   }
@@ -249,13 +253,13 @@ Canonical form:
       {
         "value": "signatureFromPartyA...",
         "publicKey": "publicKeyOfPartyA...",
-        "algorithm": "Falcon512",
+        "algorithm": "MLDSA65",
         "address": "0xaaaa..."
       },
       {
         "value": "signatureFromPartyB...",
         "publicKey": "publicKeyOfPartyB...",
-        "algorithm": "Falcon512",
+        "algorithm": "MLDSA65",
         "address": "0xbbbb..."
       }
     ]
@@ -278,7 +282,7 @@ Creates a WIP file and saves it to disk. Optionally signs it with a local accoun
 | `options.markdown_text` | `string` | **Yes** | Commitment text in Markdown format |
 | `options.images` | `ImageSource[]` | No | Array of image sources |
 | `options.account` | `string` | No | Account name/address for signing. If omitted, no signature is added |
-| `outputPath` | `string` | **Yes** | File path to save the WIP file |
+| `outputPath` | `string` | No | File path to save the WIP file (defaults to the workspace) |
 
 **Returns:** `Promise<string>` — Path to the generated WIP file.
 
@@ -292,7 +296,7 @@ Creates a WIP file and saves it to disk. Optionally signs it with a local accoun
 
 ---
 
-### `verify_wip(wipFilePath, hash_equal?, requireSignature?)`
+### `verify_wip(wipFilePath, hash_equal?, requireSignature?, requiredAlgorithms?)`
 
 Verifies a WIP file's integrity and signatures.
 
@@ -303,6 +307,7 @@ Verifies a WIP file's integrity and signatures.
 | `wipFilePath` | `string` | **Yes** | Path to the WIP file (local path or HTTPS URL) |
 | `hash_equal` | `string` | No | Expected hash value for additional verification |
 | `requireSignature` | `boolean` | No | If `true`, the file must have at least one valid signature |
+| `requiredAlgorithms` | `string[]` | No | Require at least one valid signature for each listed algorithm, e.g. `["MLDSA65","SLHDSA-SHA2-192s"]` for hybrid assurance |
 
 **Returns:** `Promise<WipVerificationResult>`
 
@@ -315,7 +320,26 @@ Verifies a WIP file's integrity and signatures.
 | `hashValid` | `boolean` | Whether the content hash matches |
 | `signatureValid` | `boolean` | Whether all signatures are valid (undefined if no signature) |
 | `hasSignature` | `boolean` | Whether the file contains any signature |
-| `signatures` | `WipSignatureVerification[]` | Per-signature verification details |
+| `signatures` | `WipSignatureVerification[]` | Per-signature verification details (`publicKey`, `address?`, `algorithm?`, `valid`) |
+
+---
+
+### `append_wip_signature(wipFilePath, signer, outputPath?)`
+
+Appends an external evidence signature (e.g. `SLHDSA-SHA2-192s` or `MLDSA87`) over the same canonical JSON of `meta` minus signature. Useful for high-assurance hybrid seals after `sign_wip`.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `wipFilePath` | `string` | **Yes** | Path to the WIP file |
+| `signer.algorithm` | `string` | **Yes** | `MLDSA65`, `MLDSA87`, `SLHDSA-SHA2-128s`, or `SLHDSA-SHA2-192s` |
+| `signer.publicKey` | `string \| Uint8Array` | **Yes** | Raw public key or base64/0x-hex encoding |
+| `signer.address` | `string` | No | Optional Wow address (only ML-DSA-65 keys derive one automatically) |
+| `signer.sign` | `(message: Uint8Array) => Uint8Array \| Promise<Uint8Array>` | **Yes** | Sign callback receiving the exact UTF-8 canonical JSON bytes |
+| `outputPath` | `string` | No | Output path (defaults to workspace) |
+
+**Returns:** `Promise<string>` — Path to the updated WIP file.
 
 ---
 
@@ -329,7 +353,7 @@ Adds a digital signature to an existing WIP file. Supports multi-signature — i
 |-----------|------|----------|-------------|
 | `wipFilePath` | `string` | **Yes** | Path to the WIP file |
 | `account` | `string` | No | Account name or address for signing. If omitted, uses the default account |
-| `outputPath` | `string` | No | Output path (defaults to overwriting the input file) |
+| `outputPath` | `string` | No | Output path (defaults to workspace `signed_<name>.wip`) |
 
 **Returns:** `Promise<string>` — Path to the signed WIP file.
 
@@ -372,7 +396,7 @@ Converts a WIP file (or directory of WIP files) to human-readable HTML.
 | **Order** | Buyers must provide the matching `wip_hash` when purchasing a WIP-backed product. |
 | **Messenger** | WIP files can be sent as file attachments through the encrypted Messenger. |
 | **Arbitration** | WIP files serve as evidence in dispute resolution, providing immutable records of original commitments. |
-| **Account** | Signatures are created using local Account keys (Falcon-512 keypairs). |
+| **Account** | Signatures are created using local Account keys (ML-DSA-65 keypairs). |
 
 ---
 
