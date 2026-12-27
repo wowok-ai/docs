@@ -637,9 +637,9 @@ When a message is anchored on chain via `proof_message`, the on-chain `Proof.ser
 server_pubkey = "sha256:" + lowercase_hex( sha256( UTF-8( publicKey.trim().toLowerCase() ) ) )
 ```
 
-- 71 characters (`sha256:` + 64 lowercase hex) — the digest portion is identical to the official keybook per-key record `key_hash` (same `serverPubkeyDigest` recipe; SDK helper `serverPubkeyHash`).
+- Exactly 71 UTF-8 characters (`sha256:` + 64 lowercase hex) — the digest portion is identical to the official keybook per-key record `key_hash` (same `serverPubkeyDigest` recipe; SDK helper `serverPubkeyHash`).
 - The full public key (1952 bytes → 3906 `0x`-hex characters) stays in the WTS packet (`meta.serverPublicKeys[]` / `serverPublicKey`); the chain does not verify signatures, so it only freezes this 32-byte commitment alongside the Merkle root, signer and chain timestamp.
-- The Move contract (`proof.move`) treats `server_pubkey` as an opaque string and enforces only `MAX_SERVER_PUBKEY_SIZE = 2048`; it does not parse or verify it.
-- **Legacy Proofs** may still carry a raw public key string (e.g. legacy Falcon-512). Verifiers must dual-read: if the anchored value matches `^sha256:[0-9a-f]{64}$`, hash each key from the WTS packet with the same recipe and compare; otherwise compare the raw public key text.
+- The Move contract (`proof.move`) hardcodes `MAX_SERVER_PUBKEY_SIZE = 71` and asserts **exact length 71**; it treats the value opaquely and never parses the key or verifies signatures. Raw public keys are rejected — there is no raw-key compatibility path.
+- External SDKs enforce the same rule: length must be exactly 71 and the format must match `^sha256:[0-9a-f]{64}$` (`serverPubkeyHash` / `isServerPubkeyHash`). `CallProof` / `gen_proof` reject anything else.
 - Verification always uses the **full public key from the WTS packet** for ML-DSA-65 signature checks (and keybook officialness); never pass the `sha256:...` commitment to a signature verifier as if it were a public key.
-- The `proof_message` / `CallProof` path performs this commitment automatically; direct `CallProof` callers creating WTS proofs (`proof_type=1`) must pass `serverPubkeyHash(serverPublicKey)` themselves.
+- The `proof_message` / `submitChainProof` path writes this commitment automatically; direct `CallProof` callers must pass `serverPubkeyHash(serverPublicKey)` themselves.
