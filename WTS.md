@@ -626,3 +626,20 @@ To minimize file size, server public keys are stored in a deduplicated array (`m
 ```
 
 This is particularly effective for long conversations where the server key rarely changes — a 1952-byte ML-DSA-65 public key is stored once instead of being repeated in every message.
+
+---
+
+## On-Chain Proof Anchor and `server_pubkey` Commitment
+
+When a message is anchored on chain via `proof_message`, the on-chain `Proof.server_pubkey` field stores a **canonical key commitment**, not the full ML-DSA-65 public key:
+
+```
+server_pubkey = "sha256:" + lowercase_hex( sha256( UTF-8( publicKey.trim().toLowerCase() ) ) )
+```
+
+- 71 characters (`sha256:` + 64 lowercase hex) — the digest portion is identical to the official keybook per-key record `key_hash` (same `serverPubkeyDigest` recipe; SDK helper `serverPubkeyHash`).
+- The full public key (1952 bytes → 3906 `0x`-hex characters) stays in the WTS packet (`meta.serverPublicKeys[]` / `serverPublicKey`); the chain does not verify signatures, so it only freezes this 32-byte commitment alongside the Merkle root, signer and chain timestamp.
+- The Move contract (`proof.move`) treats `server_pubkey` as an opaque string and enforces only `MAX_SERVER_PUBKEY_SIZE = 2048`; it does not parse or verify it.
+- **Legacy Proofs** may still carry a raw public key string (e.g. legacy Falcon-512). Verifiers must dual-read: if the anchored value matches `^sha256:[0-9a-f]{64}$`, hash each key from the WTS packet with the same recipe and compare; otherwise compare the raw public key text.
+- Verification always uses the **full public key from the WTS packet** for ML-DSA-65 signature checks (and keybook officialness); never pass the `sha256:...` commitment to a signature verifier as if it were a public key.
+- The `proof_message` / `CallProof` path performs this commitment automatically; direct `CallProof` callers creating WTS proofs (`proof_type=1`) must pass `serverPubkeyHash(serverPublicKey)` themselves.
